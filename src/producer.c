@@ -144,6 +144,7 @@ static void run_deadlock_producer(AppContext *ctx, const ThreadConfig *tcfg) {
     }
 }
 
+/* Üretici iş parçacığı giriş fonksiyonu; aktif moda göre ilgili döngüyü çalıştırır */
 void *producer_thread_func(void *arg) {
     WorkerArg *warg = (WorkerArg *)arg;
     AppContext *ctx = warg->ctx;

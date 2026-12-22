@@ -217,6 +217,7 @@ static void run_deadlock_consumer(AppContext *ctx, const ThreadConfig *tcfg) {
     }
 }
 
+/* Tüketici ve hibrit iş parçacığı giriş fonksiyonu; rol ve moda göre döngü seçer */
 void *consumer_thread_func(void *arg) {
     WorkerArg *warg = (WorkerArg *)arg;
     AppContext *ctx = warg->ctx;

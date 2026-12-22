@@ -1,0 +1,114 @@
+====================================================================
+  Deney 5 - Dongusel Bagimlilik - 60 Saniyelik Gercek Deney Ciktisi
+====================================================================
+Calistirilan Komut         : ./app configs/deney5.conf -o /tmp/deney5_raw.log > /dev/null
+Cikis Kodu (Exit Code)     : 0
+Ham Log Toplam Satir Sayisi: 25159
+Kilitlenme Log Satiri      : 0
+Cekisme Log Satiri         : 120
+
+--- 1. ILK 35 CANLI LOG SATIRI (URETIM / TUKETIM / SENKRON) ---
+[    0.43 ms] [SENKRON   ] C1 -> Tampon A kilidi alindi (bekleme: 0.00 ms)
+[    0.43 ms] [SENKRON   ] C1 -> Tampon A bos (0/5), not_empty kosulu bekleniyor
+[    0.72 ms] [SENKRON   ] C4 -> Tampon B kilidi alindi (bekleme: 0.00 ms)
+[    0.72 ms] [SENKRON   ] C4 -> Tampon B bos (0/5), not_empty kosulu bekleniyor
+[    0.72 ms] [SENKRON   ] C2 -> Tampon A kilidi alindi (bekleme: 0.00 ms)
+[    0.73 ms] [SENKRON   ] C2 -> Tampon A bos (0/5), not_empty kosulu bekleniyor
+[    0.75 ms] [SENKRON   ] C3 -> Tampon B kilidi alindi (bekleme: 0.00 ms)
+[    0.75 ms] [SENKRON   ] C3 -> Tampon B bos (0/5), not_empty kosulu bekleniyor
+[    0.79 ms] [SENKRON   ] C5 -> Tampon B kilidi alindi (bekleme: 0.00 ms)
+[    0.79 ms] [SENKRON   ] C5 -> Tampon B bos (0/5), not_empty kosulu bekleniyor
+[    0.91 ms] [SENKRON   ] C6 -> Tampon B kilidi alindi (bekleme: 0.00 ms)
+[    0.91 ms] [SENKRON   ] C6 -> Tampon B bos (0/5), not_empty kosulu bekleniyor
+[    1.05 ms] [SENKRON   ] C8 -> Tampon B kilidi alindi (bekleme: 0.00 ms)
+[    1.05 ms] [SENKRON   ] C8 -> Tampon B bos (0/5), not_empty kosulu bekleniyor
+[    1.07 ms] [SENKRON   ] C7 -> Tampon B kilidi alindi (bekleme: 0.00 ms)
+[    1.07 ms] [SENKRON   ] C7 -> Tampon B bos (0/5), not_empty kosulu bekleniyor
+[    1.16 ms] [SENKRON   ] C9 -> Tampon A kilidi alindi (bekleme: 0.00 ms)
+[    1.16 ms] [SENKRON   ] C9 -> Tampon A bos (0/5), not_empty kosulu bekleniyor
+[    1.24 ms] [SENKRON   ] C10 -> Tampon A kilidi alindi (bekleme: 0.00 ms)
+[    1.24 ms] [SENKRON   ] C10 -> Tampon A bos (0/5), not_empty kosulu bekleniyor
+[  100.57 ms] [CEKISME   ] Tampon A uzerinde kaynak cekismesi: 4 is parcacigi eszamanli bekliyor (mutex:0, dolu:0, bos:4)
+[  100.58 ms] [CEKISME   ] Tampon B uzerinde kaynak cekismesi: 6 is parcacigi eszamanli bekliyor (mutex:0, dolu:0, bos:6)
+[  100.70 ms] [SENKRON   ] P1 -> Tampon A kilidi alindi (bekleme: 0.00 ms)
+[  100.71 ms] [URETIM    ] P1 -> Tampon A icine oge=1 eklendi (doluluk: 1/5)
+[  100.94 ms] [SENKRON   ] P1 -> Tampon A kilidi birakildi
+[  101.02 ms] [SENKRON   ] P2 -> Tampon A kilidi alindi (bekleme: 0.31 ms)
+[  101.03 ms] [URETIM    ] P2 -> Tampon A icine oge=2 eklendi (doluluk: 2/5)
+[  101.12 ms] [SENKRON   ] P2 -> Tampon A kilidi birakildi
+[  101.16 ms] [TUKETIM   ] C2 <- Tampon A icinden oge=1 tuketildi (doluluk: 1/5)
+[  101.17 ms] [SENKRON   ] C2 -> Tampon A kilidi birakildi
+[  101.20 ms] [TUKETIM   ] C1 <- Tampon A icinden oge=2 tuketildi (doluluk: 0/5)
+[  101.21 ms] [SENKRON   ] C1 -> Tampon A kilidi birakildi
+[  111.39 ms] [SENKRON   ] C2 -> Tampon B kilidi alindi (bekleme: 0.00 ms)
+[  111.40 ms] [URETIM    ] C2 -> Tampon B icine oge=1 aktarildi [hibrit] (doluluk: 1/5)
+[  111.49 ms] [SENKRON   ] C2 -> Tampon B kilidi birakildi
+
+--- 2. ONEMLI KILITLENME VE ILK 10 CEKISME OLAYLARI ---
+[KILITLENME]: Bu deneyde kilitlenme olusmadi.
+[CEKISME Olaylari - Toplam 120 satir; ilk 10 satir:]
+[  100.57 ms] [CEKISME   ] Tampon A uzerinde kaynak cekismesi: 4 is parcacigi eszamanli bekliyor (mutex:0, dolu:0, bos:4)
+[  100.58 ms] [CEKISME   ] Tampon B uzerinde kaynak cekismesi: 6 is parcacigi eszamanli bekliyor (mutex:0, dolu:0, bos:6)
+[ 1105.92 ms] [CEKISME   ] Tampon A uzerinde kaynak cekismesi: 4 is parcacigi eszamanli bekliyor (mutex:0, dolu:0, bos:4)
+[ 1105.93 ms] [CEKISME   ] Tampon B uzerinde kaynak cekismesi: 6 is parcacigi eszamanli bekliyor (mutex:0, dolu:0, bos:6)
+[ 2109.55 ms] [CEKISME   ] Tampon A uzerinde kaynak cekismesi: 4 is parcacigi eszamanli bekliyor (mutex:0, dolu:0, bos:4)
+[ 2109.56 ms] [CEKISME   ] Tampon B uzerinde kaynak cekismesi: 6 is parcacigi eszamanli bekliyor (mutex:0, dolu:0, bos:6)
+[ 3113.70 ms] [CEKISME   ] Tampon A uzerinde kaynak cekismesi: 4 is parcacigi eszamanli bekliyor (mutex:0, dolu:0, bos:4)
+[ 3113.72 ms] [CEKISME   ] Tampon B uzerinde kaynak cekismesi: 6 is parcacigi eszamanli bekliyor (mutex:0, dolu:0, bos:6)
+[ 4118.18 ms] [CEKISME   ] Tampon A uzerinde kaynak cekismesi: 4 is parcacigi eszamanli bekliyor (mutex:0, dolu:0, bos:4)
+[ 4118.19 ms] [CEKISME   ] Tampon B uzerinde kaynak cekismesi: 6 is parcacigi eszamanli bekliyor (mutex:0, dolu:0, bos:6)
+
+--- 3. SON 25 CANLI LOG SATIRI ---
+[59996.00 ms] [SENKRON   ] C9 -> Tampon A bos (0/5), not_empty kosulu bekleniyor
+[60015.95 ms] [SISTEM    ] Calisma suresi doldu (60.02 sn); guvenli kapanis baslatiliyor...
+[60016.23 ms] [SENKRON   ] C10 -> Tampon A kilidi birakildi
+[60016.24 ms] [SISTEM    ] C10 sonlandi.
+[60016.28 ms] [SENKRON   ] C9 -> Tampon A kilidi birakildi
+[60016.29 ms] [SISTEM    ] C9 sonlandi.
+[60016.36 ms] [SENKRON   ] C1 -> Tampon A kilidi birakildi
+[60016.40 ms] [SISTEM    ] C1 sonlandi.
+[60016.24 ms] [SENKRON   ] C2 -> Tampon A kilidi birakildi
+[60016.47 ms] [SISTEM    ] C2 sonlandi.
+[60016.71 ms] [SENKRON   ] C7 -> Tampon B kilidi birakildi
+[60016.72 ms] [SISTEM    ] C7 sonlandi.
+[60016.99 ms] [SENKRON   ] C3 -> Tampon B kilidi birakildi
+[60017.00 ms] [SISTEM    ] C3 sonlandi.
+[60017.01 ms] [SENKRON   ] C5 -> Tampon B kilidi birakildi
+[60017.13 ms] [SISTEM    ] C5 sonlandi.
+[60017.16 ms] [SENKRON   ] C6 -> Tampon B kilidi birakildi
+[60017.17 ms] [SISTEM    ] C6 sonlandi.
+[60017.31 ms] [SENKRON   ] C8 -> Tampon B kilidi birakildi
+[60017.32 ms] [SISTEM    ] C8 sonlandi.
+[60017.35 ms] [SENKRON   ] C4 -> Tampon B kilidi birakildi
+[60017.36 ms] [SISTEM    ] C4 sonlandi.
+[60043.90 ms] [SISTEM    ] Kilitlenme izleyici (watchdog) durduruldu.
+[60064.54 ms] [SISTEM    ] Uretici P2 sonlandi.
+[60064.55 ms] [SISTEM    ] Uretici P1 sonlandi.
+
+--- 4. PERFORMANS VE METRIK OZETI (TAM VE DOKUNULMAMIS) ---
+====================================================================
+                    PERFORMANS VE METRIK OZETI                      
+====================================================================
+  Toplam Calisma Suresi                  : 60.016 sn
+  Is Parcacigi / Tampon Sayisi           : 12 is parcacigi / 2 tampon
+  Calisma Modu                           : Normal
+--------------------------------------------------------------------
+  Toplam Uretilen Oge Sayisi             : 3564
+  Toplam Tuketilen Oge Sayisi            : 3564
+  Verim (Throughput - Uretim)            : 59.38 oge/sn
+  Verim (Throughput - Tuketim)           : 59.38 oge/sn
+--------------------------------------------------------------------
+  Ortalama Bekleme Suresi                : 52.536 ms (10712 olay)
+  Toplam Bloke Olma Suresi               : 562763.863 ms (4941 olay)
+  Ortalama Bloke Suresi (Is Parcacigi)   : 46896.989 ms/thread
+  Ortalama Bloke Suresi (Olay Basina)    : 113.897 ms/olay
+  Kaynak Cekismesi (Resource Contention) : 4939
+--------------------------------------------------------------------
+  Tespit Edilen Kilitlenme (Deadlock)    : 0
+  Kilitlenme Sikligi                     : 0.0000 olay/sn (597 tarama)
+  Cikista Kilitli Kalan Is Parcacigi     : 0 / 12
+--------------------------------------------------------------------
+  CPU Kullanimi (User)                   : 0.5467 sn
+  CPU Kullanimi (Sys)                    : 0.8051 sn
+  CPU Kullanimi (Toplam / Yuzde)         : 1.3518 sn (2.25%)
+====================================================================

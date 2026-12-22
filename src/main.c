@@ -29,11 +29,13 @@
 /* SIGINT/SIGTERM ile erken ama güvenli durdurma bayrağı */
 static volatile sig_atomic_t g_signal_stop = 0;
 
+/* SIGINT ve SIGTERM sinyalleri alındığında güvenli kapanış bayrağını yükseltir */
 static void handle_signal(int sig) {
     (void)sig;
     g_signal_stop = 1;
 }
 
+/* Programın komut satırı kullanım kılavuzunu standart hata akışına yazdırır */
 static void print_usage(const char *prog) {
     fprintf(stderr,
             "Kullanim:\n"
@@ -46,6 +48,7 @@ static void print_usage(const char *prog) {
             prog);
 }
 
+/* Komut satırından alınan -t saniye değerini güvenli biçimde pozitif tam sayıya çevirir */
 static int parse_positive_int(const char *s, int *out_val) {
     if (s == NULL || *s == '\0') {
         return -1;
@@ -87,6 +90,7 @@ static void log_startup_banner(const AppContext *ctx, const char *config_path) {
     logger_log(LOG_SISTEM, "============================================================");
 }
 
+/* Ana program giriş noktası: kurulum, iş parçacığı yönetimi ve güvenli kapanış */
 int main(int argc, char *argv[]) {
     if (argc < 2) {
         print_usage(argv[0]);

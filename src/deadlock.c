@@ -60,6 +60,7 @@ static double g_last_contention_log_ms[MAX_BUFFERS];
  * İLKLENDİRME VE KANCALAR (HOOKS)
  * ============================================================================ */
 
+/* Merkezi kilitlenme izleme tablosunu ve tarama sayaçlarını başlangıç durumuna getirir */
 int deadlock_init(AppContext *ctx) {
     if (ctx == NULL) {
         return -1;
@@ -91,12 +92,14 @@ int deadlock_init(AppContext *ctx) {
     return 0;
 }
 
+/* İzleme tablosunun uygulama bağlamı referansını temizler */
 void deadlock_destroy(void) {
     pthread_mutex_lock(&g_dl_mutex);
     g_ctx = NULL;
     pthread_mutex_unlock(&g_dl_mutex);
 }
 
+/* İş parçacığının bir tampon mutex'i üzerinde beklemeye başladığını kaydeder */
 void deadlock_on_wait(int tid, int buf_id) {
     if (tid < 0 || tid >= MAX_THREADS || buf_id < 0 || buf_id >= MAX_BUFFERS) {
         return;
@@ -109,6 +112,7 @@ void deadlock_on_wait(int tid, int buf_id) {
     pthread_mutex_unlock(&g_dl_mutex);
 }
 
+/* İş parçacığının tampon mutex'ini edindiğini kaydeder ve bekleme durumunu siler */
 void deadlock_on_acquire(int tid, int buf_id) {
     if (tid < 0 || tid >= MAX_THREADS || buf_id < 0 || buf_id >= MAX_BUFFERS) {
         return;
@@ -121,6 +125,7 @@ void deadlock_on_acquire(int tid, int buf_id) {
     pthread_mutex_unlock(&g_dl_mutex);
 }
 
+/* İş parçacığının tampon mutex'ini serbest bıraktığını kaydeder */
 void deadlock_on_release(int tid, int buf_id) {
     if (tid < 0 || tid >= MAX_THREADS || buf_id < 0 || buf_id >= MAX_BUFFERS) {
         return;
@@ -132,6 +137,7 @@ void deadlock_on_release(int tid, int buf_id) {
     pthread_mutex_unlock(&g_dl_mutex);
 }
 
+/* Tampon dolu/boş koşul değişkeninde beklemeye geçişi izleme tablosuna işler */
 void deadlock_on_buffer_wait(int tid, int buf_id, BufferWaitReason reason) {
     if (tid < 0 || tid >= MAX_THREADS || buf_id < 0 || buf_id >= MAX_BUFFERS) {
         return;
@@ -149,6 +155,7 @@ void deadlock_on_buffer_wait(int tid, int buf_id, BufferWaitReason reason) {
     pthread_mutex_unlock(&g_dl_mutex);
 }
 
+/* Koşul değişkeni beklemesinden çıkıldığını ve mutex'in geri alındığını kaydeder */
 void deadlock_on_buffer_ready(int tid, int buf_id) {
     if (tid < 0 || tid >= MAX_THREADS || buf_id < 0 || buf_id >= MAX_BUFFERS) {
         return;
@@ -167,6 +174,7 @@ void deadlock_on_buffer_ready(int tid, int buf_id) {
  * ANALİZ 1: MUTEX WAIT-FOR GRAPH + DFS DÖNGÜ TESPİTİ
  * ============================================================================ */
 
+/* Mutex bekleme çizgesinde (Wait-for Graph) 3 renkli DFS ile kilitlenme döngüsü arar */
 static void check_mutex_wait_for_graph(AppContext *ctx, const DeadlockSnapshot *snap, double now) {
     int n = ctx->cfg.num_threads;
     int color[MAX_THREADS];
@@ -301,6 +309,7 @@ static void check_mutex_wait_for_graph(AppContext *ctx, const DeadlockSnapshot *
  * ANALİZ 2: TAMPON KAYNAKLI DÖNGÜSEL BAĞIMLILIK (DFS) VE ÇEKİŞME/BLOKE TESPİTİ
  * ============================================================================ */
 
+/* Tampon düzeyinde döngüsel bağımlılık (DFS), kaynak çekişmesi ve uzun bloke analizi yapar */
 static void check_buffer_dependencies_and_contention(AppContext *ctx,
                                                      const DeadlockSnapshot *snap,
                                                      double now) {
@@ -493,6 +502,7 @@ static void check_buffer_dependencies_and_contention(AppContext *ctx,
  * İZLEYİCİ (WATCHDOG) İŞ PARÇACIĞI
  * ============================================================================ */
 
+/* Arka planda her 100 ms'de bir anlık görüntü alıp kilitlenme analizlerini çalıştırır */
 static void *monitor_thread_func(void *arg) {
     (void)arg;
 
@@ -530,6 +540,7 @@ static void *monitor_thread_func(void *arg) {
     return NULL;
 }
 
+/* Arka plan kilitlenme izleyici (watchdog) iş parçacığını oluşturur */
 int deadlock_start_monitor(void) {
     atomic_store(&g_monitor_running, 1);
     if (pthread_create(&g_monitor_thread, NULL, monitor_thread_func, NULL) != 0) {
@@ -540,6 +551,7 @@ int deadlock_start_monitor(void) {
     return 0;
 }
 
+/* İzleyici iş parçacığını durdurur ve sonlanmasını bekler */
 void deadlock_stop_monitor(void) {
     if (!g_monitor_started) {
         return;
@@ -549,6 +561,7 @@ void deadlock_stop_monitor(void) {
     g_monitor_started = 0;
 }
 
+/* Kapanış anında hâlâ bloke kalmış iş parçacıklarının bekleme sürelerini metriklere ekler */
 int deadlock_finalize_blocked_times(AppContext *ctx, double cutoff_ms) {
     DeadlockSnapshot snap;
 
@@ -578,6 +591,7 @@ int deadlock_finalize_blocked_times(AppContext *ctx, double cutoff_ms) {
     return stuck_count;
 }
 
+/* Çalışma sırasında mutex tabanlı döngüsel kilitlenme yakalanıp yakalanmadığını döndürür */
 int deadlock_has_mutex_deadlock(void) {
     return atomic_load(&g_mutex_deadlock_seen) != 0;
 }

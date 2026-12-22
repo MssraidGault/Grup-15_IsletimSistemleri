@@ -171,14 +171,31 @@ int buffer_pop_unlocked(BoundedBuffer *buf, int *out_item);
 
 /* --- Metrik İşlemleri --- */
 
+/* Metrik yapısını sıfırlar ve koruma mutex'ini ilklendirir */
 void metrics_init(Metrics *m);
+
+/* Metrik koruma mutex'ini serbest bırakır */
 void metrics_destroy(Metrics *m);
+
+/* Üretilen öğe sayacını iş parçacığı güvenli biçimde artırır */
 void metrics_record_produced(Metrics *m);
+
+/* Tüketilen öğe sayacını iş parçacığı güvenli biçimde artırır */
 void metrics_record_consumed(Metrics *m);
+
+/* Mutex bekleme süresini ve olay sayacını kaydeder */
 void metrics_record_wait(Metrics *m, int tid, double wait_ms);
+
+/* Tampon/mutex bloke olma süresini iş parçacığı bazında kaydeder */
 void metrics_record_block(Metrics *m, int tid, double block_ms);
+
+/* Kaynak çekişmesi (resource contention) olayını kaydeder */
 void metrics_record_contention(Metrics *m);
+
+/* Tespit edilen benzersiz kilitlenme (deadlock) olayını kaydeder */
 void metrics_record_deadlock(Metrics *m);
+
+/* Kilitlenme izleyici tarama sayacını bir artırır */
 void metrics_record_check(Metrics *m);
 
 /* Program sonunda Türkçe PERFORMANS VE METRİK ÖZETİ tablosunu yazdırır */
@@ -186,8 +203,13 @@ void metrics_print_summary(AppContext *ctx, double elapsed_sec, int stuck_thread
 
 /* --- Çalışma Bağlamı Yardımcıları --- */
 
+/* Uygulamanın hâlâ çalışma durumunda olup olmadığını atomik olarak sorgular */
 int app_is_running(AppContext *ctx);
+
+/* Tüm iş parçacıklarına güvenli durdurma işareti gönderir */
 void app_stop(AppContext *ctx);
+
+/* Benzersiz ardışık öğe kimliği (1, 2, 3, ...) üretir */
 int app_next_item(AppContext *ctx);
 
 #endif /* UTILS_H */

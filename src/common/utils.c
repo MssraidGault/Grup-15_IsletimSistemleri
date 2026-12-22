@@ -30,6 +30,7 @@ static double          g_log_start_ms = 0.0;
  * ZAMANLAMA YARDIMCILARI
  * ============================================================================ */
 
+/* Sistem saat değişimlerinden etkilenmeyen monotonik zaman damgasını (ms) döndürür */
 double get_monotonic_ms(void) {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -60,6 +61,7 @@ void ms_sleep(int ms) {
     }
 }
 
+/* Uzun uykuları 50 ms dilimlere bölerek kapanış sinyaline hızlı yanıt verilmesini sağlar */
 void ms_sleep_ctx(int ms, AppContext *ctx) {
     if (ms <= 0) {
         return;
@@ -77,6 +79,7 @@ void ms_sleep_ctx(int ms, AppContext *ctx) {
  * İŞ PARÇACIĞI GÜVENLİ GÜNLÜKLEYİCİ (LOGGER)
  * ============================================================================ */
 
+/* Log kategorisini okunabilir Türkçe etiket dizgesine çevirir */
 static const char *log_category_str(LogCategory cat) {
     switch (cat) {
         case LOG_URETIM:     return "URETIM";
@@ -91,6 +94,7 @@ static const char *log_category_str(LogCategory cat) {
     }
 }
 
+/* Logger başlangıç zamanını ayarlar ve istenirse çıktı log dosyasını açar */
 int logger_init(const char *log_path, double start_ms) {
     pthread_mutex_lock(&g_log_mutex);
     g_log_start_ms = start_ms;
@@ -110,6 +114,7 @@ int logger_init(const char *log_path, double start_ms) {
     return 0;
 }
 
+/* Milisaniye zaman damgalı, kategorili ve mutex korumalı log satırı yazar */
 void logger_log(LogCategory cat, const char *fmt, ...) {
     char msg_buf[1024];
     va_list args;
@@ -142,6 +147,7 @@ void logger_log(LogCategory cat, const char *fmt, ...) {
     pthread_mutex_unlock(&g_log_mutex);
 }
 
+/* Özet tablosu gibi çok satırlı blokları zaman damgasız ve güvenli biçimde yazar */
 void logger_raw(const char *fmt, ...) {
     char msg_buf[1024];
     va_list args;
@@ -158,6 +164,7 @@ void logger_raw(const char *fmt, ...) {
     pthread_mutex_unlock(&g_log_mutex);
 }
 
+/* Standart çıktı ve log dosyası tamponlarını anında boşaltır */
 void logger_flush(void) {
     pthread_mutex_lock(&g_log_mutex);
     fflush(stdout);
@@ -167,6 +174,7 @@ void logger_flush(void) {
     pthread_mutex_unlock(&g_log_mutex);
 }
 
+/* Tüm çıktıları boşaltır ve açık log dosyasını güvenli biçimde kapatır */
 void logger_close(void) {
     pthread_mutex_lock(&g_log_mutex);
     fflush(stdout);
@@ -234,6 +242,7 @@ static int parse_int_strict(const char *s, int *out_val) {
     return 0;
 }
 
+/* Verilen tampon adının yapılandırma dizisindeki indeksini döndürür (yoksa -1) */
 static int find_buffer_by_name(const AppConfig *cfg, const char *name) {
     for (int i = 0; i < cfg->num_buffers; i++) {
         if (strcmp(cfg->buffers[i].name, name) == 0) {
@@ -243,6 +252,7 @@ static int find_buffer_by_name(const AppConfig *cfg, const char *name) {
     return -1;
 }
 
+/* Verilen iş parçacığı adının yapılandırma dizisindeki indeksini döndürür (yoksa -1) */
 static int find_thread_by_name(const AppConfig *cfg, const char *name) {
     for (int i = 0; i < cfg->num_threads; i++) {
         if (strcmp(cfg->threads[i].name, name) == 0) {
@@ -592,6 +602,7 @@ int parse_config_file(const char *filepath, AppConfig *cfg) {
  * SINIRLI TAMPON (BOUNDED BUFFER - DAİRESEL KUYRUK)
  * ============================================================================ */
 
+/* Dairesel kuyruk belleğini ayırır; tampon mutex ve koşul değişkenlerini kurar */
 int buffer_init(BoundedBuffer *buf, int id, const char *name, int capacity) {
     if (buf == NULL || capacity <= 0) {
         return -1;
@@ -631,6 +642,7 @@ int buffer_init(BoundedBuffer *buf, int id, const char *name, int capacity) {
     return 0;
 }
 
+/* Tampona ait koşul değişkenlerini, mutex'i ve dinamik diziyi serbest bırakır */
 void buffer_destroy(BoundedBuffer *buf) {
     if (buf == NULL) {
         return;
@@ -642,6 +654,7 @@ void buffer_destroy(BoundedBuffer *buf) {
     buf->items = NULL;
 }
 
+/* Çağıranın tampon mutex'ini tuttuğu varsayımıyla kuyruğun sonuna öğe ekler */
 int buffer_push_unlocked(BoundedBuffer *buf, int item) {
     if (buf->count >= buf->capacity) {
         return -1;
@@ -652,6 +665,7 @@ int buffer_push_unlocked(BoundedBuffer *buf, int item) {
     return 0;
 }
 
+/* Çağıranın tampon mutex'ini tuttuğu varsayımıyla kuyruğun başından öğe çeker */
 int buffer_pop_unlocked(BoundedBuffer *buf, int *out_item) {
     if (buf->count <= 0) {
         return -1;
@@ -670,27 +684,32 @@ int buffer_pop_unlocked(BoundedBuffer *buf, int *out_item) {
  * METRİKLER VE PERFORMANS ÖZETİ
  * ============================================================================ */
 
+/* Metrik sayaçlarını sıfırlar ve kritik bölge mutex'ini başlatır */
 void metrics_init(Metrics *m) {
     memset(m, 0, sizeof(*m));
     pthread_mutex_init(&m->mutex, NULL);
 }
 
+/* Metrik mutex'ini yok eder */
 void metrics_destroy(Metrics *m) {
     pthread_mutex_destroy(&m->mutex);
 }
 
+/* Toplam üretilen öğe sayacını bir artırır */
 void metrics_record_produced(Metrics *m) {
     pthread_mutex_lock(&m->mutex);
     m->total_produced++;
     pthread_mutex_unlock(&m->mutex);
 }
 
+/* Toplam tüketilen öğe sayacını bir artırır */
 void metrics_record_consumed(Metrics *m) {
     pthread_mutex_lock(&m->mutex);
     m->total_consumed++;
     pthread_mutex_unlock(&m->mutex);
 }
 
+/* Kilit alım beklemesini kaydeder; yalnızca gerçek bekleme (>0 ms) bloke olarak sayılır */
 void metrics_record_wait(Metrics *m, int tid, double wait_ms) {
     if (wait_ms < 0.0) {
         wait_ms = 0.0;
@@ -706,6 +725,7 @@ void metrics_record_wait(Metrics *m, int tid, double wait_ms) {
     pthread_mutex_unlock(&m->mutex);
 }
 
+/* Koşul değişkeni veya kilitlenme kaynaklı bloke olma süresini metriklere işler */
 void metrics_record_block(Metrics *m, int tid, double block_ms) {
     if (block_ms <= 0.0) {
         return;
@@ -721,24 +741,28 @@ void metrics_record_block(Metrics *m, int tid, double block_ms) {
     pthread_mutex_unlock(&m->mutex);
 }
 
+/* Eşzamanlı kilit/tampon çekişmesi olayını kaydeder */
 void metrics_record_contention(Metrics *m) {
     pthread_mutex_lock(&m->mutex);
     m->contention_count++;
     pthread_mutex_unlock(&m->mutex);
 }
 
+/* Tespit edilen yeni kilitlenme döngüsü sayacını artırır */
 void metrics_record_deadlock(Metrics *m) {
     pthread_mutex_lock(&m->mutex);
     m->deadlock_count++;
     pthread_mutex_unlock(&m->mutex);
 }
 
+/* Watchdog tarama sayacını artırır */
 void metrics_record_check(Metrics *m) {
     pthread_mutex_lock(&m->mutex);
     m->deadlock_checks++;
     pthread_mutex_unlock(&m->mutex);
 }
 
+/* Tüm performans metriklerini ve getrusage() CPU verilerini özet tablo olarak basar */
 void metrics_print_summary(AppContext *ctx, double elapsed_sec, int stuck_threads) {
     Metrics snap;
     pthread_mutex_lock(&ctx->metrics.mutex);
@@ -816,14 +840,17 @@ void metrics_print_summary(AppContext *ctx, double elapsed_sec, int stuck_thread
  * ÇALIŞMA BAĞLAMI YARDIMCILARI
  * ============================================================================ */
 
+/* Uygulama çalışma bayrağını atomik olarak okur */
 int app_is_running(AppContext *ctx) {
     return atomic_load(&ctx->running) != 0;
 }
 
+/* Uygulama çalışma bayrağını atomik olarak kapatır */
 void app_stop(AppContext *ctx) {
     atomic_store(&ctx->running, 0);
 }
 
+/* Üreticiler için benzersiz ve artan öğe numarası üretir */
 int app_next_item(AppContext *ctx) {
     return atomic_fetch_add(&ctx->next_item_id, 1) + 1;
 }
