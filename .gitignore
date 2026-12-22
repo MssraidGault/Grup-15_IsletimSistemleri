@@ -1,0 +1,15 @@
+# Derlenen calistirilabilir dosya ve nesne dosyalari
+app
+*.o
+*.out
+
+# Gecici ve editor dosyalari
+*.tmp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Not: configs/ ve outputs/ dizinleri depo takibinde tutulur.
