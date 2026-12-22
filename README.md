@@ -1,0 +1,1 @@
+# Grup-15_IsletimS-stemler-
